@@ -1,0 +1,493 @@
+openapi: 3.0.3
+info:
+  title: CareerDock API
+  version: 0.1.0
+  description: |
+    Draft v0 of the API contract. This file is the single source of truth:
+    the frontend builds against it and the backend implements it.
+    Conventions: JSON only, camelCase fields, dates as YYYY-MM-DD, times as HH:MM.
+    Auth: register or log in to get a token, then send `Authorization: Bearer <token>` on every other request.
+    Each user only ever sees their own applications, interviews and skills.
+servers:
+  - url: http://localhost:3000
+    description: Local backend
+tags:
+  - name: Auth
+  - name: Applications
+  - name: Interviews
+  - name: Skills
+  - name: Dashboard
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Backend is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterInput' }
+      responses:
+        '201':
+          description: Account created and logged in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: This email is already registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginInput' }
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Wrong email or password
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Who is logged in (use it to restore the session on page load)
+      responses:
+        '200':
+          description: The current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/applications:
+    get:
+      tags: [Applications]
+      summary: List applications (with search, filter and sort)
+      parameters:
+        - name: search
+          in: query
+          description: Matches company, position or skill name (case-insensitive)
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/Status' }
+        - name: skillId
+          in: query
+          description: Only applications tagged with this skill
+          schema: { type: integer }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [appliedDesc, appliedAsc, company, followUp, status]
+            default: appliedDesc
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Application' }
+    post:
+      tags: [Applications]
+      summary: Create an application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/applications/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Applications]
+      summary: Get one application, including its interviews
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: The application
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Applications]
+      summary: Edit an application (also used to change its status)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Applications]
+      summary: Delete an application (its interviews are deleted too)
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/applications/{id}/interviews:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Interviews]
+      summary: List interviews of one application (oldest first)
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: List of interviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Interview' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Interviews]
+      summary: Add an interview to an application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InterviewInput' }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Interview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/interviews/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [Interviews]
+      summary: Edit an interview (e.g. record the outcome)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InterviewInput' }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Interview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Interviews]
+      summary: Delete an interview
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/skills:
+    get:
+      tags: [Skills]
+      summary: List skills
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: List of skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Skill' }
+    post:
+      tags: [Skills]
+      summary: Add a skill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillInput' }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Skill' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: A skill with this name already exists
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/skills/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    delete:
+      tags: [Skills]
+      summary: Delete a skill (it is removed from all applications)
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Numbers for the dashboard
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+
+  responses:
+    Unauthorized:
+      description: Missing, invalid or expired token. The frontend should send the user to the login page.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: Minh }
+        email: { type: string, format: email, example: minh@example.com }
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, example: Minh }
+        email: { type: string, format: email, example: minh@example.com }
+        password: { type: string, minLength: 8, example: at-least-8-chars }
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string, description: JWT, send it as Authorization Bearer }
+        user: { $ref: '#/components/schemas/User' }
+
+    Error:
+      type: object
+      properties:
+        error: { type: string, example: Company is required }
+
+    Status:
+      type: string
+      enum: [Applied, Interview, Offer, Rejected]
+    InterviewType:
+      type: string
+      enum: [Phone screen, HR, Technical, Final, Other]
+    Outcome:
+      type: string
+      enum: [Pending, Passed, Failed]
+
+    Skill:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: React }
+        color:
+          type: string
+          description: Hex colour from the fixed palette
+          example: '#0891b2'
+    SkillInput:
+      type: object
+      required: [name, color]
+      properties:
+        name: { type: string, example: TypeScript }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$', example: '#7c3aed' }
+
+    Application:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        company: { type: string, example: Grab }
+        position: { type: string, example: Backend Intern }
+        status: { $ref: '#/components/schemas/Status' }
+        appliedDate: { type: string, format: date, example: '2026-12-01' }
+        followUpDate: { type: string, format: date, nullable: true, example: '2026-12-12' }
+        notes: { type: string, nullable: true }
+        skills:
+          type: array
+          items: { $ref: '#/components/schemas/Skill' }
+        interviewCount: { type: integer, example: 2 }
+    ApplicationDetail:
+      allOf:
+        - $ref: '#/components/schemas/Application'
+        - type: object
+          properties:
+            interviews:
+              type: array
+              items: { $ref: '#/components/schemas/Interview' }
+    ApplicationInput:
+      type: object
+      required: [company, position]
+      properties:
+        company: { type: string, example: Grab }
+        position: { type: string, example: Backend Intern }
+        status: { $ref: '#/components/schemas/Status' }
+        appliedDate: { type: string, format: date, description: Defaults to today }
+        followUpDate: { type: string, format: date, nullable: true }
+        notes: { type: string, nullable: true }
+        skillIds:
+          type: array
+          description: Replaces the application's skills with exactly this list
+          items: { type: integer }
+          example: [1, 3]
+
+    Interview:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        applicationId: { type: integer, example: 1 }
+        interviewDate: { type: string, format: date, example: '2026-12-15' }
+        interviewTime: { type: string, nullable: true, example: '14:00' }
+        type: { $ref: '#/components/schemas/InterviewType' }
+        outcome: { $ref: '#/components/schemas/Outcome' }
+        notes: { type: string, nullable: true }
+    InterviewInput:
+      type: object
+      required: [interviewDate]
+      properties:
+        interviewDate: { type: string, format: date }
+        interviewTime: { type: string, nullable: true, example: '14:00' }
+        type: { $ref: '#/components/schemas/InterviewType' }
+        outcome: { $ref: '#/components/schemas/Outcome' }
+        notes: { type: string, nullable: true }
+
+    Dashboard:
+      type: object
+      properties:
+        total: { type: integer, example: 10 }
+        byStatus:
+          type: object
+          properties:
+            Applied: { type: integer }
+            Interview: { type: integer }
+            Offer: { type: integer }
+            Rejected: { type: integer }
+        upcomingInterviews:
+          type: array
+          description: Next pending interviews from today onwards (max 5)
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              applicationId: { type: integer }
+              company: { type: string }
+              position: { type: string }
+              type: { $ref: '#/components/schemas/InterviewType' }
+              interviewDate: { type: string, format: date }
+              interviewTime: { type: string, nullable: true }
+        followUpsDue:
+          type: array
+          description: Open applications (Applied or Interview) whose follow-up date is overdue or within 3 days
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              company: { type: string }
+              position: { type: string }
+              followUpDate: { type: string, format: date }
+        topSkills:
+          type: array
+          description: Most used skills across applications (max 5)
+          items:
+            type: object
+            properties:
+              skillId: { type: integer }
+              name: { type: string }
+              color: { type: string }
+              count: { type: integer }

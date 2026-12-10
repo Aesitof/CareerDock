@@ -1,0 +1,357 @@
+{
+  "_note": "Fake data that follows docs/openapi.yaml. Frontend devs can import this while the backend is not ready. Keys are the request (method + URL). All requests except register and login need the header Authorization: Bearer <token>. 'Today' in this data is 2026-12-10.",
+  "POST /api/auth/register (request body)": {
+    "name": "Minh",
+    "email": "minh@example.com",
+    "password": "at-least-8-chars"
+  },
+  "POST /api/auth/login (request body)": {
+    "email": "minh@example.com",
+    "password": "at-least-8-chars"
+  },
+  "POST /api/auth/register and POST /api/auth/login (response)": {
+    "token": "eyJhbGciOi...fake.jwt.token",
+    "user": {
+      "id": 1,
+      "name": "Minh",
+      "email": "minh@example.com"
+    }
+  },
+  "GET /api/auth/me": {
+    "id": 1,
+    "name": "Minh",
+    "email": "minh@example.com"
+  },
+  "error example (401)": {
+    "error": "Invalid or expired token"
+  },
+  "GET /api/applications": [
+    {
+      "id": 1,
+      "company": "Grab",
+      "position": "Backend Intern",
+      "status": "Interview",
+      "appliedDate": "2026-11-26",
+      "followUpDate": null,
+      "notes": "Referred by a friend.",
+      "skills": [
+        {
+          "id": 3,
+          "name": "Node.js",
+          "color": "#16a34a"
+        },
+        {
+          "id": 4,
+          "name": "SQL",
+          "color": "#7c3aed"
+        }
+      ],
+      "interviewCount": 2
+    },
+    {
+      "id": 2,
+      "company": "KMS Technology",
+      "position": "Junior Developer",
+      "status": "Interview",
+      "appliedDate": "2026-11-28",
+      "followUpDate": null,
+      "notes": "HR screen scheduled.",
+      "skills": [
+        {
+          "id": 1,
+          "name": "JavaScript",
+          "color": "#d97706"
+        },
+        {
+          "id": 5,
+          "name": "Communication",
+          "color": "#db2777"
+        }
+      ],
+      "interviewCount": 1
+    },
+    {
+      "id": 3,
+      "company": "FPT Software",
+      "position": "Junior Developer",
+      "status": "Applied",
+      "appliedDate": "2026-12-04",
+      "followUpDate": "2026-12-11",
+      "notes": "Applied via company website.",
+      "skills": [
+        {
+          "id": 1,
+          "name": "JavaScript",
+          "color": "#d97706"
+        },
+        {
+          "id": 2,
+          "name": "React",
+          "color": "#0891b2"
+        }
+      ],
+      "interviewCount": 0
+    },
+    {
+      "id": 4,
+      "company": "Tiki",
+      "position": "Frontend Intern",
+      "status": "Rejected",
+      "appliedDate": "2026-11-10",
+      "followUpDate": null,
+      "notes": "Failed technical round.",
+      "skills": [
+        {
+          "id": 1,
+          "name": "JavaScript",
+          "color": "#d97706"
+        },
+        {
+          "id": 2,
+          "name": "React",
+          "color": "#0891b2"
+        }
+      ],
+      "interviewCount": 1
+    },
+    {
+      "id": 5,
+      "company": "MoMo",
+      "position": "Backend Developer",
+      "status": "Applied",
+      "appliedDate": "2026-12-01",
+      "followUpDate": "2026-12-08",
+      "notes": "No reply yet. Send a follow-up email.",
+      "skills": [
+        {
+          "id": 3,
+          "name": "Node.js",
+          "color": "#16a34a"
+        },
+        {
+          "id": 4,
+          "name": "SQL",
+          "color": "#7c3aed"
+        }
+      ],
+      "interviewCount": 0
+    },
+    {
+      "id": 6,
+      "company": "Shopee",
+      "position": "Software Engineer Intern",
+      "status": "Offer",
+      "appliedDate": "2026-11-15",
+      "followUpDate": "2026-12-15",
+      "notes": "Offer received, reply by next week.",
+      "skills": [
+        {
+          "id": 3,
+          "name": "Node.js",
+          "color": "#16a34a"
+        },
+        {
+          "id": 4,
+          "name": "SQL",
+          "color": "#7c3aed"
+        },
+        {
+          "id": 5,
+          "name": "Communication",
+          "color": "#db2777"
+        }
+      ],
+      "interviewCount": 0
+    }
+  ],
+  "GET /api/applications/1": {
+    "id": 1,
+    "company": "Grab",
+    "position": "Backend Intern",
+    "status": "Interview",
+    "appliedDate": "2026-11-26",
+    "followUpDate": null,
+    "notes": "Referred by a friend.",
+    "skills": [
+      {
+        "id": 3,
+        "name": "Node.js",
+        "color": "#16a34a"
+      },
+      {
+        "id": 4,
+        "name": "SQL",
+        "color": "#7c3aed"
+      }
+    ],
+    "interviewCount": 2,
+    "interviews": [
+      {
+        "id": 1,
+        "applicationId": 1,
+        "interviewDate": "2026-12-07",
+        "interviewTime": "10:00",
+        "type": "HR",
+        "outcome": "Passed",
+        "notes": "Went well."
+      },
+      {
+        "id": 2,
+        "applicationId": 1,
+        "interviewDate": "2026-12-12",
+        "interviewTime": "14:00",
+        "type": "Technical",
+        "outcome": "Pending",
+        "notes": "Prepare REST API design and SQL joins."
+      }
+    ]
+  },
+  "GET /api/applications/1/interviews": [
+    {
+      "id": 1,
+      "applicationId": 1,
+      "interviewDate": "2026-12-07",
+      "interviewTime": "10:00",
+      "type": "HR",
+      "outcome": "Passed",
+      "notes": "Went well."
+    },
+    {
+      "id": 2,
+      "applicationId": 1,
+      "interviewDate": "2026-12-12",
+      "interviewTime": "14:00",
+      "type": "Technical",
+      "outcome": "Pending",
+      "notes": "Prepare REST API design and SQL joins."
+    }
+  ],
+  "GET /api/skills": [
+    {
+      "id": 1,
+      "name": "JavaScript",
+      "color": "#d97706"
+    },
+    {
+      "id": 2,
+      "name": "React",
+      "color": "#0891b2"
+    },
+    {
+      "id": 3,
+      "name": "Node.js",
+      "color": "#16a34a"
+    },
+    {
+      "id": 4,
+      "name": "SQL",
+      "color": "#7c3aed"
+    },
+    {
+      "id": 5,
+      "name": "Communication",
+      "color": "#db2777"
+    }
+  ],
+  "GET /api/dashboard": {
+    "total": 6,
+    "byStatus": {
+      "Applied": 2,
+      "Interview": 2,
+      "Offer": 1,
+      "Rejected": 1
+    },
+    "upcomingInterviews": [
+      {
+        "id": 3,
+        "applicationId": 2,
+        "company": "KMS Technology",
+        "position": "Junior Developer",
+        "type": "HR",
+        "interviewDate": "2026-12-11",
+        "interviewTime": "09:30"
+      },
+      {
+        "id": 2,
+        "applicationId": 1,
+        "company": "Grab",
+        "position": "Backend Intern",
+        "type": "Technical",
+        "interviewDate": "2026-12-12",
+        "interviewTime": "14:00"
+      }
+    ],
+    "followUpsDue": [
+      {
+        "id": 3,
+        "company": "FPT Software",
+        "position": "Junior Developer",
+        "followUpDate": "2026-12-11"
+      },
+      {
+        "id": 5,
+        "company": "MoMo",
+        "position": "Backend Developer",
+        "followUpDate": "2026-12-08"
+      }
+    ],
+    "topSkills": [
+      {
+        "skillId": 1,
+        "name": "JavaScript",
+        "color": "#d97706",
+        "count": 3
+      },
+      {
+        "skillId": 3,
+        "name": "Node.js",
+        "color": "#16a34a",
+        "count": 3
+      },
+      {
+        "skillId": 4,
+        "name": "SQL",
+        "color": "#7c3aed",
+        "count": 3
+      },
+      {
+        "skillId": 2,
+        "name": "React",
+        "color": "#0891b2",
+        "count": 2
+      },
+      {
+        "skillId": 5,
+        "name": "Communication",
+        "color": "#db2777",
+        "count": 2
+      }
+    ]
+  },
+  "POST /api/applications (request body)": {
+    "company": "Axon",
+    "position": "Junior Fullstack",
+    "status": "Applied",
+    "appliedDate": "2026-12-10",
+    "followUpDate": "2026-12-17",
+    "notes": "Found on LinkedIn.",
+    "skillIds": [
+      2,
+      3
+    ]
+  },
+  "POST /api/applications/1/interviews (request body)": {
+    "interviewDate": "2026-12-15",
+    "interviewTime": "14:00",
+    "type": "Technical",
+    "outcome": "Pending",
+    "notes": ""
+  },
+  "POST /api/skills (request body)": {
+    "name": "TypeScript",
+    "color": "#2563eb"
+  },
+  "error example (400)": {
+    "error": "Company is required"
+  }
+}
