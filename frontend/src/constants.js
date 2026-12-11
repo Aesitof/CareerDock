@@ -1,4 +1,4 @@
-// Keep these lists in sync with docs/openapi.yaml and backend/db/schema.sql
+// Keep STATUSES and PLATFORMS in sync with docs/openapi.yaml and backend/db/schema.sql
 export const STATUSES = [
   { value: 'APPLIED', label: 'Applied' },
   { value: 'IN_PROGRESS', label: 'In Progress' },
@@ -13,3 +13,28 @@ export const PLATFORMS = [
   { value: 'ITVIEC', label: 'ITviec' },
   { value: 'OTHER', label: 'Other' },
 ];
+
+// Shortcuts in the form only. The API does not know these values: they are sent as
+// platform OTHER with the label as platformOtherName (see utils/platform.js).
+export const COMMON_PLATFORMS = [
+  { value: 'VIETNAMWORKS', label: 'VietnamWorks' },
+  { value: 'CAREERVIET', label: 'CareerViet' },
+  { value: 'TOPDEV', label: 'TopDev' },
+  { value: 'GLINTS', label: 'Glints' },
+  { value: 'INDEED', label: 'Indeed' },
+  { value: 'YBOX', label: 'YBOX' },
+  { value: 'FACEBOOK', label: 'Facebook' },
+  { value: 'COMPANY_WEBSITE', label: 'Company website' },
+];
+
+// "Other" stays last in the dropdown.
+export const PLATFORM_CHOICES = [
+  ...PLATFORMS.filter(({ value }) => value !== 'OTHER'),
+  ...COMMON_PLATFORMS,
+  ...PLATFORMS.filter(({ value }) => value === 'OTHER'),
+];
+
+export const CURRENCIES = ['VND', 'USD'];
+
+export const labelOf = (options, value) =>
+  options.find((option) => option.value === value)?.label ?? value;
