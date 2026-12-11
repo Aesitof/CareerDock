@@ -1,0 +1,457 @@
+openapi: 3.0.3
+info:
+  title: CareerDock API
+  version: 0.2.0
+  description: |
+    Draft v0.2 of the API contract, aligned with the BA document
+    "Sprint 1 Business Requirements & Acceptance Criteria" (v0.3).
+    This file is the single source of truth: the frontend builds against it and the backend implements it.
+
+    **Sprint 1 scope:** Auth (register, login, me), Applications (CRUD), Search and filter.
+
+    **NOTE: do not build anything tagged "Planned (Sprint 2)" yet.** The Interviews and Dashboard endpoints below
+    are only a first draft, kept so the data model stays consistent. Their fields and responses are NOT agreed:
+    the Dashboard is planned for later and its content is still to be decided with the PO.
+    When they are scheduled, they will be reviewed and updated here before anyone builds them.
+
+    Conventions: JSON only, camelCase fields, dates as YYYY-MM-DD, timestamps as ISO 8601.
+    Auth: log in to get an access token (valid 15 minutes), then send `Authorization: Bearer <token>` on every protected request.
+    The server takes the user from the verified token and never trusts a userId sent by the client.
+    Each user only sees their own data.
+servers:
+  - url: http://localhost:3000
+    description: Local backend
+tags:
+  - name: Auth
+  - name: Applications
+  - name: Planned (Sprint 2)
+    description: 'NOT IN SPRINT 1: do not build yet. Draft only (interviews and dashboard). Not agreed, will be reviewed before Sprint 2.'
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Backend is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account (no token is returned, the user logs in next)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterInput' }
+      responses:
+        '201':
+          description: Account created. passwordHash is never returned.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409':
+          description: Username already exists (compared after trimming and lowercasing)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: USERNAME_TAKEN, message: This username is already registered }
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with username and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginInput' }
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401':
+          description: Wrong username or password (generic message, never says which one is wrong)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: INVALID_CREDENTIALS, message: Invalid username or password }
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Who is logged in (use it to restore the session on page load)
+      responses:
+        '200':
+          description: The current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/applications:
+    get:
+      tags: [Applications]
+      summary: List my applications (search, filter, pagination)
+      description: Default order is appliedDate descending, then createdAt descending.
+      parameters:
+        - name: keyword
+          in: query
+          description: Trimmed, max 100 characters. Case-insensitive partial match on companyName OR jobTitle. Blank means no keyword filter.
+          schema: { type: string, maxLength: 100 }
+        - name: status
+          in: query
+          description: One status. Combined with keyword using AND. An unsupported value returns 400.
+          schema: { $ref: '#/components/schemas/Status' }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: One page of the user's applications (empty items means no results)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationPage' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Applications]
+      summary: Create an application (owner is the logged-in user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/applications/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Applications]
+      summary: Get one of my applications
+      responses:
+        '200':
+          description: The application
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Applications]
+      summary: Update some fields of an application (also used to change only the status)
+      description: Fields that are not sent stay unchanged. To clear an optional field, send it as null.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationUpdate' }
+      responses:
+        '200':
+          description: Updated (updatedAt changes)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Applications]
+      summary: Delete an application (permanent; the UI asks for confirmation first)
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/applications/{id}/interviews:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Planned (Sprint 2)]
+      summary: List interviews of one application
+      responses:
+        '200':
+          description: List of interviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Interview' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Planned (Sprint 2)]
+      summary: Add an interview to an application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InterviewInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Interview' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/interviews/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Planned (Sprint 2)]
+      summary: Edit an interview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InterviewInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Interview' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Planned (Sprint 2)]
+      summary: Delete an interview
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/dashboard:
+    get:
+      tags: [Planned (Sprint 2)]
+      summary: Numbers for the dashboard (the brief requires a dashboard/report)
+      responses:
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from POST /api/auth/login. Valid for 900 seconds (15 minutes). No refresh token in Sprint 1.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+
+  responses:
+    ValidationError:
+      description: Invalid input. `errors` lists each invalid field.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: VALIDATION_ERROR
+            message: Some fields are invalid
+            errors:
+              - { field: companyName, message: Company name is required }
+    Unauthorized:
+      description: |
+        Not logged in. `code` is one of AUTHENTICATION_REQUIRED (no token), INVALID_TOKEN (malformed or bad signature),
+        TOKEN_EXPIRED (past exp). The frontend clears the stored token and goes to the login page.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: TOKEN_EXPIRED, message: Your session has expired. Please log in again }
+    NotFound:
+      description: Not found, or it belongs to another user (the two cases look the same on purpose)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: NOT_FOUND, message: Application not found }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        code: { type: string, example: VALIDATION_ERROR }
+        message: { type: string }
+        errors:
+          type: array
+          description: Only for VALIDATION_ERROR
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+    Status:
+      type: string
+      description: |
+        APPLIED (default), IN_PROGRESS, INTERVIEW, REJECTED, OFFER.
+        Display labels: Applied, In Progress, Interview, Rejected, Offer.
+      enum: [APPLIED, IN_PROGRESS, INTERVIEW, REJECTED, OFFER]
+    Platform:
+      type: string
+      enum: [LINKEDIN, TOPCV, ITVIEC, OTHER]
+
+    User:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        fullName: { type: string, example: Nguyen Minh Anh }
+        username: { type: string, example: thao_nguyen }
+        createdAt: { type: string, format: date-time }
+    RegisterInput:
+      type: object
+      required: [fullName, username, password]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 100, description: Trimmed, example: Nguyen Minh Anh }
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[A-Za-z0-9_]+$'
+          description: Letters, digits and underscore only. Trimmed and stored in lowercase, unique ignoring case.
+          example: thao_nguyen
+        password: { type: string, minLength: 8, maxLength: 72, description: Not trimmed. Stored only as a hash., example: CareerDock#26 }
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, example: thao_nguyen }
+        password: { type: string }
+    LoginResponse:
+      type: object
+      properties:
+        message: { type: string, example: Login successful }
+        accessToken: { type: string, description: 'Signed JWT. Claims: sub (user id), iat, exp (iat + 900 seconds)' }
+        tokenType: { type: string, example: Bearer }
+        expiresIn: { type: integer, example: 900 }
+
+    Application:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        companyName: { type: string, example: Acme Vietnam }
+        jobTitle: { type: string, example: Junior Business Analyst }
+        platform: { $ref: '#/components/schemas/Platform' }
+        platformOtherName: { type: string, nullable: true, description: Required when platform is OTHER, example: Company career page }
+        jobUrl: { type: string, nullable: true, example: 'https://example.com/jobs/123' }
+        appliedDate: { type: string, format: date, example: '2026-12-09' }
+        status: { $ref: '#/components/schemas/Status' }
+        location: { type: string, nullable: true, example: Ho Chi Minh City }
+        salary: { type: number, nullable: true, example: 25000000 }
+        salaryCurrency: { type: string, nullable: true, example: VND }
+        notes: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ApplicationInput:
+      type: object
+      required: [companyName, jobTitle, platform, appliedDate]
+      properties:
+        companyName: { type: string, minLength: 1, maxLength: 150, description: 'Trimmed, not blank' }
+        jobTitle: { type: string, minLength: 1, maxLength: 150, description: 'Trimmed, not blank' }
+        platform: { $ref: '#/components/schemas/Platform' }
+        platformOtherName: { type: string, minLength: 1, maxLength: 80, nullable: true, description: Required only when platform is OTHER }
+        jobUrl: { type: string, maxLength: 2048, nullable: true, description: Valid http or https URL }
+        appliedDate: { type: string, format: date, description: Must not be in the future }
+        status: { $ref: '#/components/schemas/Status' }
+        location: { type: string, maxLength: 120, nullable: true }
+        salary: { type: number, minimum: 0, nullable: true, description: Up to 2 decimals }
+        salaryCurrency: { type: string, nullable: true, description: Required if salary is sent. ISO code such as VND or USD, example: VND }
+        notes: { type: string, maxLength: 2000, nullable: true }
+    ApplicationUpdate:
+      description: Same fields as ApplicationInput, but every field is optional. Only the fields you send change.
+      type: object
+      properties:
+        companyName: { type: string, minLength: 1, maxLength: 150 }
+        jobTitle: { type: string, minLength: 1, maxLength: 150 }
+        platform: { $ref: '#/components/schemas/Platform' }
+        platformOtherName: { type: string, maxLength: 80, nullable: true }
+        jobUrl: { type: string, maxLength: 2048, nullable: true }
+        appliedDate: { type: string, format: date }
+        status: { $ref: '#/components/schemas/Status' }
+        location: { type: string, maxLength: 120, nullable: true }
+        salary: { type: number, minimum: 0, nullable: true }
+        salaryCurrency: { type: string, nullable: true }
+        notes: { type: string, maxLength: 2000, nullable: true }
+    ApplicationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Application' }
+        page: { type: integer, example: 1 }
+        pageSize: { type: integer, example: 10 }
+        total: { type: integer, description: Number of applications matching the filters (all pages), example: 3 }
+
+    Interview:
+      description: Planned (Sprint 2). Fields follow the BA document's forecast Interview entity.
+      type: object
+      properties:
+        id: { type: integer }
+        applicationId: { type: integer }
+        interviewType: { type: string, example: Technical }
+        interviewDateTime: { type: string, format: date-time }
+        locationOrMeetingUrl: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        result: { type: string, nullable: true, description: Values to be agreed in Sprint 2 }
+    InterviewInput:
+      type: object
+      required: [interviewDateTime]
+      properties:
+        interviewType: { type: string }
+        interviewDateTime: { type: string, format: date-time }
+        locationOrMeetingUrl: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        result: { type: string, nullable: true }
+
+    Dashboard:
+      description: Planned (Sprint 2). Exact content is to be agreed. First idea shown here.
+      type: object
+      properties:
+        total: { type: integer }
+        byStatus:
+          type: object
+          properties:
+            APPLIED: { type: integer }
+            IN_PROGRESS: { type: integer }
+            INTERVIEW: { type: integer }
+            REJECTED: { type: integer }
+            OFFER: { type: integer }
