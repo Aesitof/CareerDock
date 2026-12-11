@@ -1,4 +1,15 @@
-export const STATUSES = ['Applied', 'Interview', 'Offer', 'Rejected'];
-export const INTERVIEW_TYPES = ['Phone screen', 'HR', 'Technical', 'Final', 'Other'];
-export const OUTCOMES = ['Pending', 'Passed', 'Failed'];
-export const COLOR_PALETTE = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#475569'];
+// Keep these lists in sync with docs/openapi.yaml and backend/db/schema.sql
+export const STATUSES = [
+  { value: 'APPLIED', label: 'Applied' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'INTERVIEW', label: 'Interview' },
+  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'OFFER', label: 'Offer' },
+];
+
+export const PLATFORMS = [
+  { value: 'LINKEDIN', label: 'LinkedIn' },
+  { value: 'TOPCV', label: 'TopCV' },
+  { value: 'ITVIEC', label: 'ITviec' },
+  { value: 'OTHER', label: 'Other' },
+];

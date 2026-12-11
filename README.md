@@ -1,6 +1,6 @@
 # CareerDock
 
-A job application tracker for fresh graduates: keep every application, interview and follow-up in one place, tag applications with the skills they need, and see a dashboard of where your job hunt stands.
+A job application tracker for job seekers: keep every job application in one place, update its status, and search and filter your list.
 
 WeCamp Batch 13 capstone project.
 
