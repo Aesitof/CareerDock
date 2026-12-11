@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.test.{js,jsx}', 'src/test/**'],
+    files: ['**/*.test.{js,jsx}', 'src/shared/tests/**'],
     languageOptions: { globals: globals.vitest },
   },
 ])

@@ -1,0 +1,80 @@
+/* Colours for the light and dark themes. Use these, never raw hex, in rules. */
+:root {
+  color-scheme: light;
+  --bg: #f6f8fd;
+  /* Blue leads, violet is only an accent. Faded so text and cards stay readable. */
+  --bg-gradient:
+    radial-gradient(circle at 100% 0%, #8b5cf617, transparent 40%),
+    radial-gradient(circle at 15% 100%, #2563eb24, transparent 60%);
+  --surface: #ffffff;
+  --text: #182039;
+  --text-muted: #707992;
+  --placeholder: #64748b;
+  --line: #e2e8f0;
+  --input-line: #64748b;
+  --primary: #2563eb;
+  --accent-gradient: linear-gradient(90deg, #2563eb, #7c3aed);
+  --accent-gradient-hover: linear-gradient(90deg, #1d4ed8, #6d28d9);
+  --accent-gradient-active: linear-gradient(90deg, #1e40af, #5b21b6);
+  --link: #0b3d91;
+  --focus: #2563eb;
+  --selected: #e8f0fe;
+  --secondary-text: #46506a;
+  --danger-bg: #fff1f2;
+  --danger-text: #b42336;
+  --input-error: #c24152;
+  --error-bg: #fef2f2;
+  --error-text: #b91c1c;
+  --disabled-bg: #f1f5f9;
+  --disabled-text: #94a3b8;
+  --sidebar: #0f172a;
+  --table-head: #f8fafd;
+  --row-hover: #f8fbff;
+  --applied-bg: #e3edff;
+  --applied-text: #1d4ed8;
+  --progress-bg: #fff4e6;
+  --progress-text: #92400e;
+  --interview-bg: #e8f6f0;
+  --interview-text: #166534;
+  --offer-bg: #f2edff;
+  --offer-text: #7954bd;
+  --rejected-bg: #fff0f1;
+  --rejected-text: #c04454;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --bg-gradient:
+    radial-gradient(circle at 100% 0%, #8b5cf621, transparent 40%),
+    radial-gradient(circle at 15% 100%, #2563eb4d, transparent 60%);
+  --surface: #1e293b;
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+  --placeholder: #94a3b8;
+  --line: #334155;
+  --input-line: #94a3b8;
+  --link: #93c5fd;
+  --focus: #93c5fd;
+  --selected: #1e3a8a;
+  --secondary-text: #bfdbfe;
+  --danger-bg: #7f1d1d;
+  --danger-text: #fecaca;
+  --input-error: #fca5a5;
+  --error-bg: #7f1d1d;
+  --error-text: #fecaca;
+  --disabled-bg: #334155;
+  --sidebar: #0b1220;
+  --table-head: #1e293b;
+  --row-hover: #334155;
+  --applied-bg: #1e3a8a;
+  --applied-text: #bfdbfe;
+  --progress-bg: #78350f;
+  --progress-text: #fde68a;
+  --interview-bg: #14532d;
+  --interview-text: #bbf7d0;
+  --offer-bg: #4c1d95;
+  --offer-text: #e9d5ff;
+  --rejected-bg: #7f1d1d;
+  --rejected-text: #fecaca;
+}
