@@ -1,0 +1,31 @@
+/* Kanban board */
+.board { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); align-items: start; gap: 12px; padding-bottom: 8px; overflow-x: auto; }
+.column { display: flex; flex-direction: column; gap: 8px; min-height: 60vh; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.column[data-over] { border-color: var(--focus); background: var(--selected); }
+.column-head { display: flex; align-items: center; justify-content: space-between; }
+.column-head .pill { font-family: inherit; line-height: 1.5; }
+.column-empty { padding: 24px 0; color: var(--text-muted); text-align: center; }
+.board-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow-wrap: anywhere; cursor: grab; }
+.board-card .status-select { margin-top: 8px; }
+
+/* Status pill */
+.pill { display: inline-block; padding: 4px 12px; border: 0; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.status-select { position: relative; padding: 0; }
+.status-select select { min-height: 32px; padding: 4px 32px 4px 12px; border: 0; border-radius: inherit; background: none; appearance: none; }
+.status-select svg { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); pointer-events: none; }
+.pill option { background: var(--surface); color: var(--text); }
+.pill[data-status='APPLIED'] { background: var(--applied-bg); color: var(--applied-text); }
+.pill[data-status='IN_PROGRESS'] { background: var(--progress-bg); color: var(--progress-text); }
+.pill[data-status='INTERVIEW'] { background: var(--interview-bg); color: var(--interview-text); }
+.pill[data-status='OFFER'] { background: var(--offer-bg); color: var(--offer-text); }
+.pill[data-status='REJECTED'] { background: var(--rejected-bg); color: var(--rejected-text); }
+
+/* Detail */
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.detail-grid dt { color: var(--text-muted); font-size: 12px; }
+.detail-grid dd { font-weight: 600; overflow-wrap: anywhere; }
+.notes { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}

@@ -40,22 +40,26 @@ CareerDock/
 │       └── utils/            small helpers used in 2+ places (validation, async wrapper)
 └── frontend/                 React app (Vite), runs on http://localhost:5173
     ├── vite.config.js        dev server settings, including the /api proxy to the backend
+    ├── .env.example          frontend settings (mock data on/off); copy to .env
     └── src/
         ├── main.jsx          entry point
-        ├── App.jsx           top-level component, page routing
-        ├── constants.js      fixed lists shared by the UI (statuses, outcomes, colours)
-        ├── api/              all calls to the backend in one place (components never write URLs)
-        ├── pages/            one file per screen: Dashboard, Applications, Application detail, Skills
-        ├── components/       reusable UI pieces. Group them by area as you build, e.g. common/
-        │                     (badge, modal), dashboard/, applications/, interviews/
-        ├── utils/            small helpers: date formatting, form validation
-        └── styles/           CSS
+        ├── app/              App.jsx and router.jsx (page routing)
+        ├── features/         one folder per business area: applications/, auth/, ...
+        │   └── applications/ components/, pages/, services/ (API calls), utils/, styles/, tests/
+        └── shared/           used by more than one feature
+            ├── api/          client.js: the HTTP client
+            ├── components/   reusable UI, e.g. ui/Dialog.jsx, ui/FormField.jsx
+            ├── layouts/      page layouts
+            ├── styles/       tokens.css (fonts), themes.css (light/dark colours), global.css
+            ├── tests/        test setup and tests of shared code
+            └── utils/        small helpers, e.g. dates
 ```
 
 Rules of thumb:
 - Put code in the folder whose note above describes it. If you are unsure, ask in the team chat.
 - Create a new file or folder when you actually need it, not in advance.
-- Only move something into `utils/` or `components/common/` once it is used in two or more places.
+- Frontend imports: `app/` may import `features/` and `shared/`; `features/` may import `shared/`; `shared/` imports neither. Avoid importing from another feature.
+- Only move something into `shared/` (frontend) or `utils/` (backend) once it is used in two or more places.
 - Keep `docs/openapi.yaml` in sync: if the API changes, update the contract in the same pull request.
 
 ## Before you start
@@ -108,7 +112,7 @@ Open http://localhost:3000/api/health in your browser.
 You should see: `{"ok":true}`
 
 **Check 2: the frontend is alive.**
-Open http://localhost:5173. You should see the React starter page.
+Open http://localhost:5173. You should see the CareerDock application list.
 
 **Check 3: the frontend can talk to the backend.**
 1. On the frontend page (http://localhost:5173), press `F12` to open DevTools and click the **Console** tab.

@@ -18,4 +18,8 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    files: ['**/*.test.{js,jsx}', 'src/shared/tests/**'],
+    languageOptions: { globals: globals.vitest },
+  },
 ])

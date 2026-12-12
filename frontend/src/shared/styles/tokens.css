@@ -1,0 +1,4 @@
+/* Values that are the same in every theme. Colours live in themes.css. */
+:root {
+  --heading: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+}
